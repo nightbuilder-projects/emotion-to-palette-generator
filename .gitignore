@@ -1,0 +1,9 @@
+
+# NightBuilder: 秘密情報を公開pushしないための除外
+.env
+.env.*
+*.key
+*.pem
+*.secret
+secrets
+secrets.*
