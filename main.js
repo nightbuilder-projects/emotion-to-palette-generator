@@ -2,6 +2,7 @@ import './style.css'
 
 const emotions = ['喜び', '悲しみ', '興奮', '怒り', '恐怖', '驚き', '嫌悪', '平静']
 let selected = null
+let selectedRule = 'analogous'
 
 const app = document.getElementById('app')
 
@@ -59,16 +60,54 @@ function hslToHex(h, s, l) {
   return `#${f(0)}${f(8)}${f(4)}`
 }
 
-// Generate analogous 5-color palette based on emotion
-function generatePalette(emotion) {
-  const baseHex = emotionBaseColors[emotion]
-  const { h, s, l } = hexToHSL(baseHex)
+// Generate analogous 5-color palette
+function generateAnalogous(baseH, s, l) {
   const offsets = [-30, -15, 0, 15, 30]
   return offsets.map(offset => {
-    let newH = (h + offset) % 360
+    let newH = (baseH + offset) % 360
     if (newH < 0) newH += 360
     return hslToHex(newH, s, l)
   })
+}
+
+// Generate complementary 5-color palette
+function generateComplementary(baseH, s, l) {
+  const compH = (baseH + 180) % 360
+  return [
+    hslToHex(baseH, s, l),
+    hslToHex(baseH, s, Math.min(l + 15, 100)),
+    hslToHex(compH, s, l),
+    hslToHex(compH, s, Math.max(l - 15, 0)),
+    hslToHex(((baseH + compH) / 2) % 360, s, l)
+  ]
+}
+
+// Generate triadic 5-color palette
+function generateTriadic(baseH, s, l) {
+  const tri1 = (baseH + 120) % 360
+  const tri2 = (baseH + 240) % 360
+  return [
+    hslToHex(baseH, s, l),
+    hslToHex(baseH, s, Math.min(l + 15, 100)),
+    hslToHex(tri1, s, l),
+    hslToHex(tri1, s, Math.min(l + 15, 100)),
+    hslToHex(tri2, s, l)
+  ]
+}
+
+function generatePalette(emotion, rule) {
+  const baseHex = emotionBaseColors[emotion]
+  const { h, s, l } = hexToHSL(baseHex)
+  switch(rule) {
+    case 'analogous':
+      return generateAnalogous(h, s, l)
+    case 'complementary':
+      return generateComplementary(h, s, l)
+    case 'triadic':
+      return generateTriadic(h, s, l)
+    default:
+      return generateAnalogous(h, s, l)
+  }
 }
 
 function render() {
@@ -94,9 +133,34 @@ function render() {
   app.appendChild(ul)
 
   if (selected) {
+    // Rule selector
+    const ruleContainer = document.createElement('div')
+    ruleContainer.className = 'rule-selector'
+    const label = document.createElement('label')
+    label.textContent = '配色ルール: '
+    const select = document.createElement('select')
+    select.id = 'rule-select'
+    const options = ['analogous', 'complementary', 'triadic']
+    const optionLabels = { analogous: '類似色', complementary: '補色', triadic: 'トライアド' }
+    options.forEach(opt => {
+      const optionEl = document.createElement('option')
+      optionEl.value = opt
+      optionEl.textContent = optionLabels[opt]
+      if (opt === selectedRule) optionEl.selected = true
+      select.appendChild(optionEl)
+    })
+    select.addEventListener('change', (e) => {
+      selectedRule = e.target.value
+      render()
+    })
+    label.appendChild(select)
+    ruleContainer.appendChild(label)
+    app.appendChild(ruleContainer)
+
+    // Palette
     const paletteDiv = document.createElement('div')
     paletteDiv.className = 'palette'
-    const paletteColors = generatePalette(selected)
+    const paletteColors = generatePalette(selected, selectedRule)
     paletteColors.forEach(hex => {
       const swatch = document.createElement('div')
       swatch.className = 'swatch'

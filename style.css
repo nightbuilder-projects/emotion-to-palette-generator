@@ -55,6 +55,28 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+.rule-selector {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.rule-selector label {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.rule-selector select {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+  font-size: 1rem;
+  background: white;
+  cursor: pointer;
+}
+
 .palette {
   margin-top: 2rem;
   display: flex;
