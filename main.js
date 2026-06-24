@@ -3,6 +3,8 @@ import './style.css'
 const emotions = ['喜び', '悲しみ', '興奮', '怒り', '恐怖', '驚き', '嫌悪', '平静']
 let selected = null
 let selectedRule = 'analogous'
+let showSaveFeedback = false
+let feedbackTimer = null
 
 const app = document.getElementById('app')
 
@@ -110,6 +112,29 @@ function generatePalette(emotion, rule) {
   }
 }
 
+// Load saved palettes from localStorage
+function loadSavedPalettes() {
+  try {
+    return JSON.parse(localStorage.getItem('savedPalettes') || '[]')
+  } catch {
+    return []
+  }
+}
+
+// Save a palette to localStorage
+function savePaletteToStorage(paletteObj) {
+  const saved = loadSavedPalettes()
+  saved.push(paletteObj)
+  localStorage.setItem('savedPalettes', JSON.stringify(saved))
+}
+
+// Delete a saved palette by index
+function deleteSavedPaletteByIndex(index) {
+  const saved = loadSavedPalettes()
+  saved.splice(index, 1)
+  localStorage.setItem('savedPalettes', JSON.stringify(saved))
+}
+
 function render() {
   app.innerHTML = ''
 
@@ -184,19 +209,73 @@ function render() {
         rule: selectedRule,
         colors: paletteColors
       }
-      localStorage.setItem('savedPalette', JSON.stringify(saveData))
-      // Show success message
-      const msg = document.createElement('div')
-      msg.className = 'save-feedback'
-      msg.textContent = '保存しました'
-      app.appendChild(msg)
-      setTimeout(() => {
-        if (msg.parentNode) {
-          msg.remove()
-        }
-      }, 2000)
+      savePaletteToStorage(saveData)
+      showSaveFeedback = true
+      if (feedbackTimer) clearTimeout(feedbackTimer)
+      render()
     })
     app.appendChild(saveBtn)
+  }
+
+  // Saved palettes section
+  const savedPalettes = loadSavedPalettes()
+  if (savedPalettes.length > 0) {
+    const savedSection = document.createElement('div')
+    savedSection.className = 'saved-palettes'
+    const heading = document.createElement('h2')
+    heading.textContent = '保存済みパレット'
+    savedSection.appendChild(heading)
+
+    savedPalettes.forEach((item, index) => {
+      const savedItem = document.createElement('div')
+      savedItem.className = 'saved-item'
+
+      // Info (emotion & rule)
+      const info = document.createElement('div')
+      info.className = 'info'
+      const ruleLabels = { analogous: '類似色', complementary: '補色', triadic: 'トライアド' }
+      info.textContent = `${item.emotion} / ${ruleLabels[item.rule] || item.rule}`
+      savedItem.appendChild(info)
+
+      // Color row
+      const swatchRow = document.createElement('div')
+      swatchRow.className = 'swatch-row'
+      item.colors.forEach(color => {
+        const mini = document.createElement('div')
+        mini.className = 'mini-swatch'
+        mini.style.backgroundColor = color
+        swatchRow.appendChild(mini)
+      })
+      savedItem.appendChild(swatchRow)
+
+      // Delete button
+      const deleteBtn = document.createElement('button')
+      deleteBtn.className = 'delete-btn'
+      deleteBtn.textContent = '✕'
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        deleteSavedPaletteByIndex(index)
+        render()
+      })
+      savedItem.appendChild(deleteBtn)
+
+      savedSection.appendChild(savedItem)
+    })
+
+    app.appendChild(savedSection)
+  }
+
+  // Save feedback message
+  if (showSaveFeedback) {
+    const feedback = document.createElement('div')
+    feedback.className = 'save-feedback'
+    feedback.textContent = '保存しました'
+    app.appendChild(feedback)
+    if (feedbackTimer) clearTimeout(feedbackTimer)
+    feedbackTimer = setTimeout(() => {
+      showSaveFeedback = false
+      render()
+    }, 2000)
   }
 }
 
