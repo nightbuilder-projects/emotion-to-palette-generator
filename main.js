@@ -172,6 +172,31 @@ function render() {
       paletteDiv.appendChild(swatch)
     })
     app.appendChild(paletteDiv)
+
+    // Save button
+    const saveBtn = document.createElement('button')
+    saveBtn.id = 'save-btn'
+    saveBtn.className = 'save-button'
+    saveBtn.textContent = '保存する'
+    saveBtn.addEventListener('click', () => {
+      const saveData = {
+        emotion: selected,
+        rule: selectedRule,
+        colors: paletteColors
+      }
+      localStorage.setItem('savedPalette', JSON.stringify(saveData))
+      // Show success message
+      const msg = document.createElement('div')
+      msg.className = 'save-feedback'
+      msg.textContent = '保存しました'
+      app.appendChild(msg)
+      setTimeout(() => {
+        if (msg.parentNode) {
+          msg.remove()
+        }
+      }, 2000)
+    })
+    app.appendChild(saveBtn)
   }
 }
 

@@ -104,3 +104,29 @@ body {
   padding: 0.2rem 0.5rem;
   border-radius: 6px;
 }
+
+.save-button {
+  margin-top: 1.5rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 12px;
+  background: #4a90d9;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.save-button:hover {
+  background: #357ab8;
+}
+
+.save-feedback {
+  margin-top: 0.5rem;
+  text-align: center;
+  color: #2e7d32;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
