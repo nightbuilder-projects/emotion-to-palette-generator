@@ -1,3 +1,11 @@
 node_modules
 dist
 .env
+
+# NightBuilder: 秘密情報を公開pushしないための除外
+.env.*
+*.key
+*.pem
+*.secret
+secrets
+secrets.*
