@@ -142,7 +142,7 @@ body {
   margin-bottom: 0.75rem;
 }
 
-.saved-item {
+.saved-palette-item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -153,18 +153,18 @@ body {
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
-.saved-item .info {
+.saved-palette-item .info {
   font-size: 0.9rem;
   min-width: 80px;
 }
 
-.saved-item .swatch-row {
+.saved-palette-item .swatch-row {
   display: flex;
   gap: 2px;
   flex: 1;
 }
 
-.saved-item .mini-swatch {
+.saved-palette-item .mini-swatch {
   height: 1.5rem;
   flex: 1;
   border-radius: 4px;

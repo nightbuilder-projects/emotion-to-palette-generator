@@ -228,7 +228,7 @@ function render() {
 
     savedPalettes.forEach((item, index) => {
       const savedItem = document.createElement('div')
-      savedItem.className = 'saved-item'
+      savedItem.className = 'saved-palette-item'
 
       // Info (emotion & rule)
       const info = document.createElement('div')
